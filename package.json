@@ -4,8 +4,27 @@
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
+    "dev": "vite --open /app.html",
+    "typecheck": "tsc --noEmit",
     "build:articles": "node scripts/build-articles.mjs",
-    "check:articles": "node scripts/build-articles.mjs --check"
+    "check:articles": "node scripts/build-articles.mjs --check",
+    "build:app": "vite build && node scripts/finalize-site.mjs",
+    "build": "npm run build:articles && npm run typecheck && npm run build:app",
+    "preview": "vite preview"
   },
-  "devDependencies": { "marked": "18.1.3" }
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "marked": "18.1.3",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
 }
