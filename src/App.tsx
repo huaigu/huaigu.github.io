@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { AppliedAiSection } from './components/AppliedAiSection';
 import { ClosingCta } from './components/ClosingCta';
+import { CommandPalette } from './components/CommandPalette';
 import { HeroStage } from './components/HeroStage';
 import { RepositoryArchive } from './components/RepositoryArchive';
 import { SelectedWork } from './components/SelectedWork';
 import { TopDockNav } from './components/TopDockNav';
 import { WritingSection } from './components/WritingSection';
 import { MARQUEE_ITEMS, META_COPY, t } from './data/content';
-import type { Lang, RepoSnapshot } from './data/types';
+import type { Lang, PillarId, RepoSnapshot } from './data/types';
 
 const LANG_STORAGE_KEY = 'huaigu-portfolio-language';
 
@@ -42,6 +43,9 @@ export function App() {
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [userPaused, setUserPaused] = useState(false);
+  const [pillar, setPillar] = useState<PillarId>('ai');
+  const [pulseTick, setPulseTick] = useState(0);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<RepoSnapshot | null>(readEmbeddedSnapshot);
   const [loadError, setLoadError] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -122,8 +126,21 @@ export function App() {
     }
   };
 
+  // Global Cmd/Ctrl+K shortcut for Obsidian Command Palette
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const sourceCount = snapshot?.source_repo_count ?? 41;
   const forkCount = snapshot?.fork_repo_count ?? 153;
+  const totalRepoCount = snapshot?.public_repo_count ?? sourceCount + forkCount;
 
   return (
     <>
@@ -138,10 +155,35 @@ export function App() {
         paused={paused}
         reducedMotion={reducedMotion}
         onTogglePause={() => setUserPaused((p) => !p)}
+        pillar={pillar}
+        onSelectPillar={setPillar}
+        repoCount={totalRepoCount}
+        onOpenCommand={() => setCommandOpen(true)}
+      />
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        lang={lang}
+        onToggleLang={toggleLang}
+        paused={paused}
+        reducedMotion={reducedMotion}
+        onTogglePause={() => setUserPaused((p) => !p)}
+        pillar={pillar}
+        onSelectPillar={setPillar}
+        onTriggerPulse={() => setPulseTick((n) => n + 1)}
+        snapshot={snapshot}
       />
 
       <main id="main">
-        <HeroStage lang={lang} paused={paused} />
+        <HeroStage
+          lang={lang}
+          paused={paused}
+          pillar={pillar}
+          onSelectPillar={setPillar}
+          pulseTick={pulseTick}
+          onTriggerPulse={() => setPulseTick((n) => n + 1)}
+        />
 
         {/* Telemetry Stats Band */}
         <section className="stats-band" aria-label={lang === 'zh' ? '开源统计' : 'Repository overview'}>

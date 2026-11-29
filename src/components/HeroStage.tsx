@@ -1,22 +1,54 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { HERO_PILLARS, TYPEWRITER_PHRASES, t } from '../data/content';
 import type { Lang, PillarId } from '../data/types';
-import { LiquidForm } from '../threeui/LiquidForm';
+import { HeroWorldStage } from '../threeui/HeroWorldStage';
 import { LiquidMetalButton } from '../threeui/LiquidMetalButton';
-import { OrbitalSphere } from '../threeui/OrbitalSphere';
-import { WarpField } from '../threeui/WarpField';
 
 interface HeroStageProps {
   lang: Lang;
   paused: boolean;
+  pillar: PillarId;
+  onSelectPillar: (pillar: PillarId) => void;
+  pulseTick: number;
+  onTriggerPulse: () => void;
 }
 
-export function HeroStage({ lang, paused }: HeroStageProps) {
-  const [pillar, setPillar] = useState<PillarId>('ai');
-  const [pulseTick, setPulseTick] = useState(0);
+export function HeroStage({
+  lang,
+  paused,
+  pillar,
+  onSelectPillar,
+  pulseTick,
+  onTriggerPulse,
+}: HeroStageProps) {
   const [typedText, setTypedText] = useState(TYPEWRITER_PHRASES[lang][0]);
 
-  const activeMeta = HERO_PILLARS.find((item) => item.id === pillar) ?? HERO_PILLARS[0];
+  const activeIdx = Math.max(
+    0,
+    HERO_PILLARS.findIndex((item) => item.id === pillar),
+  );
+  const activeMeta = HERO_PILLARS[activeIdx] ?? HERO_PILLARS[0];
+
+  // Number keys 1 / 2 / 3 switch hero 3D worlds instantaneously when in Hero viewport
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (window.scrollY > window.innerHeight * 0.75) return;
+      const active = document.activeElement;
+      if (
+        active &&
+        (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')
+      ) {
+        return;
+      }
+      if (document.querySelector('.cmd-backdrop')) return;
+      if (event.key === '1') onSelectPillar('ai');
+      else if (event.key === '2') onSelectPillar('privacy');
+      else if (event.key === '3') onSelectPillar('play');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onSelectPillar]);
 
   // Smooth bilingual typewriter matching original phrases
   useEffect(() => {
@@ -62,6 +94,13 @@ export function HeroStage({ lang, paused }: HeroStageProps) {
     return () => window.clearTimeout(timer);
   }, [lang, paused]);
 
+  const onHudPointerMove = useCallback((event: MouseEvent<HTMLElement>) => {
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--hud-x', `${(event.clientX - rect.left).toFixed(1)}px`);
+    el.style.setProperty('--hud-y', `${(event.clientY - rect.top).toFixed(1)}px`);
+  }, []);
+
   return (
     <section
       id="top"
@@ -69,11 +108,9 @@ export function HeroStage({ lang, paused }: HeroStageProps) {
       aria-labelledby="hero-title"
       style={{ '--pillar-accent': activeMeta.accent } as CSSProperties}
     >
-      {/* Live 3D ThreeUI Stage — switches cleanly between 3 WebGL/Three.js worlds */}
+      {/* Unified Zero-Stall 3D Stage — all 3 worlds pre-warmed on 1 persistent WebGL context */}
       <div className="hero-backdrop" aria-hidden="true">
-        {pillar === 'ai' && <OrbitalSphere paused={paused} pulseTick={pulseTick} />}
-        {pillar === 'privacy' && <LiquidForm paused={paused} pulseTick={pulseTick} />}
-        {pillar === 'play' && <WarpField paused={paused} pulseTick={pulseTick} />}
+        <HeroWorldStage pillar={pillar} paused={paused} pulseTick={pulseTick} />
       </div>
 
       <div className="hero-vignette" aria-hidden="true" />
@@ -157,37 +194,69 @@ export function HeroStage({ lang, paused }: HeroStageProps) {
         <aside
           className="engine-hud"
           aria-label={lang === 'zh' ? '探索这些项目背后的技术' : 'Explore the technologies behind my projects'}
+          onMouseMove={onHudPointerMove}
+          style={{ '--tab-idx': activeIdx } as CSSProperties}
         >
           <div className="engine-hud__header">
-            <span>{lang === 'zh' ? '探索引擎' : 'EXPLORATION ENGINE'}</span>
+            <span className="engine-hud__kicker">
+              <i className={`engine-hud__dot${paused ? ' is-paused' : ''}`} aria-hidden="true" />
+              <span>{lang === 'zh' ? '探索引擎' : 'EXPLORATION ENGINE'}</span>
+            </span>
             <span className="engine-hud__badge">{t(activeMeta.shaderTag, lang)}</span>
           </div>
 
           <div className="engine-tabs" role="group" aria-label={lang === 'zh' ? '选择一个技术方向' : 'Pick a system'}>
+            <span className="engine-tabs__glide" aria-hidden="true" />
             {HERO_PILLARS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 className="engine-tab"
+                style={{ '--item-accent': item.accent } as CSSProperties}
                 aria-pressed={pillar === item.id}
-                onClick={() => setPillar(item.id)}
+                onClick={() => onSelectPillar(item.id)}
               >
-                <span className="engine-tab__sym" aria-hidden="true">
-                  {item.symbol}
+                <span className="engine-tab__top">
+                  <span className="engine-tab__sym" aria-hidden="true">
+                    {item.symbol}
+                  </span>
+                  <kbd className="engine-tab__key" aria-hidden="true">
+                    {item.hotkey}
+                  </kbd>
                 </span>
-                <span>{t(item.label, lang)}</span>
+                <span className="engine-tab__label">{t(item.label, lang)}</span>
               </button>
             ))}
           </div>
 
-          <div className="engine-detail" aria-live="polite" aria-atomic="true">
-            <span className="engine-detail__index">{t(activeMeta.index, lang)}</span>
+          <div key={activeMeta.id} className="engine-detail" aria-live="polite" aria-atomic="true">
+            <div className="engine-detail__head">
+              <span className="engine-detail__index">{t(activeMeta.index, lang)}</span>
+              <span className="engine-detail__telemetry">{t(activeMeta.telemetry, lang)}</span>
+            </div>
+
             <p className="engine-detail__caption">{t(activeMeta.caption, lang)}</p>
-            <p className="engine-detail__stack">{t(activeMeta.stack, lang)}</p>
-            <a href={activeMeta.linkHref} className="engine-detail__link">
-              <span>{t(activeMeta.linkLabel, lang)}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+
+            {/* Live Signal Topology Pipeline */}
+            <div className={`engine-flow${paused ? ' is-paused' : ''}`} aria-hidden="true">
+              <span className="engine-flow__node">{t(activeMeta.flow[0], lang)}</span>
+              <span className="engine-flow__wire">
+                <i />
+              </span>
+              <span className="engine-flow__node is-mid">{t(activeMeta.flow[1], lang)}</span>
+              <span className="engine-flow__wire">
+                <i />
+              </span>
+              <span className="engine-flow__node is-end">{t(activeMeta.flow[2], lang)}</span>
+            </div>
+
+            <div className="engine-detail__bottom">
+              <p className="engine-detail__stack">{t(activeMeta.stack, lang)}</p>
+              <a href={activeMeta.linkHref} className="engine-detail__link">
+                <span>{t(activeMeta.linkLabel, lang)}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
 
           <div className="engine-hud__footer">
@@ -195,13 +264,13 @@ export function HeroStage({ lang, paused }: HeroStageProps) {
               type="button"
               className="pulse-btn"
               disabled={paused}
-              onClick={() => setPulseTick((n) => n + 1)}
+              onClick={onTriggerPulse}
             >
-              <span aria-hidden="true">✧</span>
+              <span className="pulse-btn__spark" aria-hidden="true">✧</span>
               <span>{lang === 'zh' ? '发送能量脉冲' : 'Send a pulse'}</span>
             </button>
             <span className="engine-hud__hint">
-              {lang === 'zh' ? '移动指针交互 3D 场' : 'POINTER REACTIVE'}
+              {lang === 'zh' ? '按 1-3 秒切 · 移动指针交互' : 'KEYS 1–3 · POINTER REACTIVE'}
             </span>
           </div>
         </aside>

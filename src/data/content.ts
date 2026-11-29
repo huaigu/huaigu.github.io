@@ -26,6 +26,7 @@ export const TYPEWRITER_PHRASES: Record<Lang, readonly string[]> = {
 export interface PillarMeta {
   id: PillarId;
   symbol: string;
+  hotkey: string;
   index: BiText;
   label: BiText;
   caption: BiText;
@@ -33,6 +34,8 @@ export interface PillarMeta {
   linkHref: string;
   linkLabel: BiText;
   shaderTag: BiText;
+  telemetry: BiText;
+  flow: readonly [BiText, BiText, BiText];
   accent: string;
 }
 
@@ -40,37 +43,58 @@ export const HERO_PILLARS: readonly PillarMeta[] = [
   {
     id: 'ai',
     symbol: '⌘',
-    index: { en: '01 / APPLIED AI', zh: '01 / AI 应用' },
-    label: { en: 'AI workflows', zh: 'AI 工作流' },
+    hotkey: '1',
+    index: { en: '01 / AI NETWORK · WORKFLOWS', zh: '01 / AI 神经网络与工作流' },
+    label: { en: 'AI network', zh: 'AI 网络' },
     caption: { en: 'Classify. Check. Route.', zh: '识别意图，判断置信度，再分流。' },
-    stack: { en: 'Python · FastAPI · AI workflows', zh: 'Python · FastAPI · AI 工作流' },
+    stack: { en: 'Python · FastAPI · Agent routing', zh: 'Python · FastAPI · 智能体路由' },
     linkHref: '#applied-ai',
     linkLabel: { en: 'Explore the Laya examples', zh: '查看 Laya 实战示例' },
-    shaderTag: { en: 'ORBITAL SPHERE', zh: '星轨粒子球' },
+    shaderTag: { en: 'NEURAL MESH', zh: '神经突触网' },
+    telemetry: { en: '11K NODES · LIVE SYNAPSES', zh: '1.1万节点 · 实时突触脉冲' },
+    flow: [
+      { en: 'INTENT', zh: '意图识别' },
+      { en: 'SCORE 0.94', zh: '置信 0.94' },
+      { en: 'AUTO-ROUTE', zh: '自动分流' },
+    ],
     accent: '#5eead4',
   },
   {
     id: 'privacy',
     symbol: '◈',
-    index: { en: '02 / PRIVATE COMPUTE', zh: '02 / 隐私计算' },
-    label: { en: 'Private compute', zh: '隐私计算' },
+    hotkey: '2',
+    index: { en: '02 / PRIVATE NETWORK · FHE', zh: '02 / 隐私网络与密态计算' },
+    label: { en: 'Private network', zh: '隐私网络' },
     caption: { en: 'Keep the choice encrypted.', zh: '让选择留在密文里。' },
     stack: { en: 'Solidity · Zama FHEVM · zkTLS', zh: 'Solidity · Zama FHEVM · zkTLS' },
     linkHref: '#work',
     linkLabel: { en: 'Explore privacy projects', zh: '查看隐私计算项目' },
-    shaderTag: { en: 'LIQUID FORM', zh: '液态铬体' },
+    shaderTag: { en: 'CHROME VAULT', zh: '零知液态金库' },
+    telemetry: { en: 'GYROID SDF · ZK ORBITALS', zh: '陀螺晶格 · 零知识星环' },
+    flow: [
+      { en: 'INPUT', zh: '明文输入' },
+      { en: 'FHE CIPHER', zh: '同态密文' },
+      { en: 'ZK SETTLE', zh: '零知结算' },
+    ],
     accent: '#a78bfa',
   },
   {
     id: 'play',
     symbol: '◎',
-    index: { en: '03 / REAL-TIME SYSTEMS', zh: '03 / 实时系统' },
+    hotkey: '3',
+    index: { en: '03 / REAL-TIME PLAY · SYNC', zh: '03 / 实时竞技与共享状态' },
     label: { en: 'Real-time play', zh: '实时游戏' },
     caption: { en: 'Shared worlds. Live state.', zh: '共享世界，实时同步。' },
     stack: { en: 'TypeScript · React · Multisynq', zh: 'TypeScript · React · Multisynq' },
     linkHref: '#project-neon-snake',
     linkLabel: { en: 'Explore multiplayer work', zh: '查看多人游戏项目' },
-    shaderTag: { en: 'WARP FIELD', zh: '跃迁光束场' },
+    shaderTag: { en: 'HYPER ARENA', zh: '跃迁竞技场' },
+    telemetry: { en: 'SYNTH GRID · 60HZ TUNNEL', zh: '霓虹网格 · 60HZ 同步场' },
+    flow: [
+      { en: 'INPUT <8MS', zh: '极速输入' },
+      { en: 'MULTISYNQ', zh: '状态同步' },
+      { en: '60HZ ROOM', zh: '实时房间' },
+    ],
     accent: '#fbbf24',
   },
 ];
