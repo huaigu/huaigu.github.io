@@ -123,8 +123,7 @@ summary:focus-visible,
   z-index: 80;
   height: 2.5px;
   background: linear-gradient(90deg, var(--accent), var(--accent-violet));
-  transform: scaleX(0);
-  transform-origin: left;
+  transform: scaleX(0);\n  transform-origin: left;
   pointer-events: none;
 }
 
@@ -509,7 +508,8 @@ html[lang='zh-CN'] .writing-index-title em {
 .writing-summary {
   margin: 0 0 18px;
   font-size: 15px;
-  line-height: 1.85;\n  color: var(--muted);
+  line-height: 1.85;
+  color: var(--muted);
   max-width: 760px;
 }
 
