@@ -1,5 +1,16 @@
 [
   {
+    "slug": "emberwick-agentic-webgl-game",
+    "source": "emberwick-agentic-webgl-game.md",
+    "title": "从一句 Prompt 到 46 个房间的像素银河恶魔城：拆解 Emberwick 的多智能体 WebGL 游戏工程",
+    "summary": "基于 @xikhar 的公开提示词与制作拆解实录，剖析如何用真值锁定、视频转程序化骨骼、WebGL2 延迟光影引擎与 ultracode 多智能体闭环做出完整网页游戏。",
+    "date": "2026-12-02",
+    "language": "zh-CN",
+    "category": "技术研究",
+    "categoryEn": "Technical research",
+    "tags": ["AI Agents", "WebGL", "Game engineering"]
+  },
+  {
     "slug": "vibe42-architecture",
     "source": "vibe42-architecture.md",
     "title": "Vibe42 底层架构拆解与横评：对比 Paseo、Orca 与自建开源栈的工程取舍",
