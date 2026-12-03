@@ -93,6 +93,12 @@ for (const article of catalog) {
     },
     image({ href, title, text }) {
       if (!hrefSafe(href)) return escape(text);
+      const videoMatch = href.match(/\.(mp4|webm)(?:[?#].*)?$/i);
+      if (videoMatch) {
+        const mime = `video/${videoMatch[1].toLowerCase()}`;
+        const caption = title || text;
+        return `<figure class="post-video"><video controls preload="metadata" playsinline><source src="${escape(href)}" type="${mime}"><a href="${escape(href)}">${escape(caption || 'Watch video')}</a></video>${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>`;
+      }
       return `<img src="${escape(href)}" alt="${escape(text)}" loading="lazy"${title ? ` title="${escape(title)}"` : ''}>`;
     },
   } });
@@ -100,6 +106,7 @@ for (const article of catalog) {
   if (tokens[0]?.type !== 'heading' || tokens[0].depth !== 1 || tokens[0].text !== article.title) throw new Error(`Catalog title must match the first Markdown H1: ${article.slug}`);
   tokens.shift();
   let content = marked.parser(tokens);
+  content = content.replace(/<p>(<figure class="post-video">[\s\S]*?<\/figure>)<\/p>/g, '$1');
   content = content.replace(/<table>([\s\S]*?)<\/table>/g, (_, inner) => {
     const firstRow = inner.match(/<tr>([\s\S]*?)<\/tr>/)?.[1] || '';
     const wide = (firstRow.match(/<th(?:\s|>)/g) || []).length > 4;

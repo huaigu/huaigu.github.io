@@ -509,8 +509,7 @@ html[lang='zh-CN'] .writing-index-title em {
 .writing-summary {
   margin: 0 0 18px;
   font-size: 15px;
-  line-height: 1.85;
-  color: var(--muted);
+  line-height: 1.85;\n  color: var(--muted);
   max-width: 760px;
 }
 
@@ -771,6 +770,32 @@ html[lang='zh-CN'] .writing-index-title em {
   height: auto;
   border-radius: 12px;
   border: 1px solid var(--line);
+}
+
+.post-video {
+  margin: 1.8em 0 2em;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #080d16;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+}
+
+.post-video video {
+  display: block;
+  width: 100%;
+  max-height: 540px;
+  background: #030508;
+}
+
+.post-video figcaption {
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+  background: rgba(15, 23, 42, 0.55);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .table-scroll {
